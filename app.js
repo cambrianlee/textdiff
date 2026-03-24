@@ -3,7 +3,6 @@ const oldText = document.getElementById('oldText');
 const newText = document.getElementById('newText');
 const clearBtn = document.getElementById('clearBtn');
 const sampleBtn = document.getElementById('sampleBtn');
-const darkModeCheckbox = document.getElementById('darkMode');
 const meldOldDiff = document.getElementById('meldOldDiff');
 const meldNewDiff = document.getElementById('meldNewDiff');
 const meldConnections = document.getElementById('meldConnections');
