@@ -320,9 +320,10 @@ footer {
     font-size: 0.9rem;
     line-height: 1.6;
     background: transparent;
-    color: var(--text-primary);
+    color: transparent;
+    caret-color: var(--text-primary);
     outline: none;
-    z-index: 1;
+    z-index: 2;
 }
 
 .meld-diff {
@@ -333,11 +334,12 @@ footer {
     height: 100%;
     padding: 1rem;
     pointer-events: none;
-    z-index: 2;
+    z-index: 1;
     font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
     font-size: 0.9rem;
     line-height: 1.6;
     overflow: hidden;
+    color: var(--text-primary);
 }
 
 .meld-line {
