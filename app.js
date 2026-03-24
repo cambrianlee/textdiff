@@ -5,7 +5,6 @@ const clearBtn = document.getElementById('clearBtn');
 const sampleBtn = document.getElementById('sampleBtn');
 const meldOldDiff = document.getElementById('meldOldDiff');
 const meldNewDiff = document.getElementById('meldNewDiff');
-const meldConnections = document.getElementById('meldConnections');
 const copyOld = document.getElementById('copyOld');
 const copyNew = document.getElementById('copyNew');
 const stats = document.getElementById('stats');
@@ -95,7 +94,6 @@ const performMeldDiff = debounce(() => {
     const lineDiff = Diff.diffLines(oldContent, newContent);
 
     renderMeldDiff(lineDiff);
-    drawConnections(lineDiff);
     updateStats(lineDiff);
 }, 300);
 
@@ -199,70 +197,6 @@ function renderRemovedText(text) {
 // 渲染新增的文本
 function renderAddedText(text) {
     return `<span class="meld-char-added">${escapeHtml(text)}</span>`;
-}
-
-// 绘制连接线
-function drawConnections(diff) {
-    const svgWidth = 60;
-    const svgHeight = Math.max(
-        meldOldDiff.scrollHeight,
-        meldNewDiff.scrollHeight
-    );
-
-    meldConnections.setAttribute('viewBox', `0 0 ${svgWidth} ${svgHeight}`);
-    meldConnections.innerHTML = '';
-
-    let oldLineNum = 0;
-    let newLineNum = 0;
-    const lineHeight = 25; // 近似行高
-
-    diff.forEach(part => {
-        const lines = part.value.split('\n');
-        if (lines[lines.length - 1] === '') {
-            lines.pop();
-        }
-
-        if (part.removed) {
-            // 删除的行 - 绘制红色连接线
-            const startY = oldLineNum * lineHeight + lineHeight / 2;
-            lines.forEach(() => {
-                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-                line.setAttribute('x1', '0');
-                line.setAttribute('y1', startY.toString());
-                line.setAttribute('x2', svgWidth.toString());
-                line.setAttribute('y2', startY.toString());
-                line.classList.add('removed');
-                meldConnections.appendChild(line);
-                oldLineNum++;
-            });
-        } else if (part.added) {
-            // 新增的行 - 绘制绿色连接线
-            const startY = newLineNum * lineHeight + lineHeight / 2;
-            lines.forEach(() => {
-                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-                line.setAttribute('x1', '0');
-                line.setAttribute('y1', startY.toString());
-                line.setAttribute('x2', svgWidth.toString());
-                line.setAttribute('y2', startY.toString());
-                line.classList.add('added');
-                meldConnections.appendChild(line);
-                newLineNum++;
-            });
-        } else {
-            // 未改变的行
-            lines.forEach(() => {
-                const y = oldLineNum * lineHeight + lineHeight / 2;
-                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-                line.setAttribute('x1', '0');
-                line.setAttribute('y1', y.toString());
-                line.setAttribute('x2', svgWidth.toString());
-                line.setAttribute('y2', y.toString());
-                meldConnections.appendChild(line);
-                oldLineNum++;
-                newLineNum++;
-            });
-        }
-    });
 }
 
 // HTML 转义

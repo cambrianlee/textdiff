@@ -13,8 +13,7 @@
     --text-secondary: #64748b;
     --border-color: #e2e8f0;
     --diff-line-bg: #e0f2fe;
-    --diff-char-added: #0369a1;
-    --diff-char-removed: #dc2626;
+    --diff-char-highlight: #0369a1;
     --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
 }
 
@@ -161,19 +160,19 @@ footer {
 }
 
 .stats .added {
-    color: var(--diff-char-added);
+    color: var(--diff-char-highlight);
     font-weight: 500;
 }
 
 .stats .removed {
-    color: var(--diff-char-removed);
+    color: var(--diff-char-highlight);
     font-weight: 500;
 }
 
 /* Meld 并排模式 */
 .meld-container {
     display: grid;
-    grid-template-columns: 1fr 60px 1fr;
+    grid-template-columns: 1fr 40px 1fr;
     gap: 0;
     margin-bottom: 2rem;
     position: relative;
@@ -188,6 +187,7 @@ footer {
     display: flex;
     flex-direction: column;
     min-height: 500px;
+    background: var(--card-bg);
 }
 
 .meld-header {
@@ -264,51 +264,36 @@ footer {
     background: var(--diff-line-bg);
 }
 
-/* 字符级差异高亮 - 深蓝色/红色 */
+/* 字符级差异高亮 - 统一深蓝色 */
 .meld-char-added {
-    background-color: var(--diff-char-added);
+    background-color: var(--diff-char-highlight);
     color: white;
     padding: 0 2px;
     border-radius: 2px;
 }
 
 .meld-char-removed {
-    background-color: var(--diff-char-removed);
+    background-color: var(--diff-char-highlight);
     color: white;
     padding: 0 2px;
     border-radius: 2px;
 }
 
-/* SVG 连接线 */
-.meld-connections {
-    width: 60px;
-    height: 100%;
-    pointer-events: none;
-}
-
-.meld-connections line {
-    stroke: var(--text-secondary);
-    stroke-width: 1;
-    opacity: 0.3;
-}
-
-.meld-connections line.added {
-    stroke: var(--added-text);
-    opacity: 0.5;
-}
-
-.meld-connections line.removed {
-    stroke: var(--removed-text);
-    opacity: 0.5;
+/* 中间分隔柱 */
+.meld-divider {
+    background: #f1f5f9;
+    border-left: 1px solid var(--border-color);
+    border-right: 1px solid var(--border-color);
 }
 
 /* Responsive */
 @media (max-width: 768px) {
     .meld-container {
-        grid-template-columns: 1fr 0 1fr;
+        grid-template-columns: 1fr;
+        gap: 0;
     }
 
-    .meld-connections {
+    .meld-divider {
         display: none;
     }
 
