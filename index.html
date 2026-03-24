@@ -23,6 +23,10 @@
             <button class="btn btn-secondary" id="sampleBtn">示例文本</button>
             <div class="options">
                 <label class="toggle">
+                    <input type="checkbox" id="meldMode">
+                    <span>并排模式</span>
+                </label>
+                <label class="toggle">
                     <input type="checkbox" id="lineByLine">
                     <span>逐行对比</span>
                 </label>
@@ -33,7 +37,8 @@
             </div>
         </div>
 
-        <div class="editor-container">
+        <!-- 普通模式：输入框 -->
+        <div class="editor-container" id="normalMode">
             <div class="editor-panel">
                 <div class="editor-header">
                     <span class="label">原文</span>
@@ -48,6 +53,33 @@
                     <button class="icon-btn" id="copyNew" title="复制">📋</button>
                 </div>
                 <textarea id="newText" placeholder="在此输入新的文本..."></textarea>
+            </div>
+        </div>
+
+        <!-- Meld 并排模式 -->
+        <div class="meld-container" id="meldModeContainer" style="display: none;">
+            <div class="meld-panel">
+                <div class="meld-header">
+                    <span class="label">原文</span>
+                    <button class="icon-btn" id="copyMeldOld" title="复制">📋</button>
+                </div>
+                <div class="meld-content" id="meldOldContent">
+                    <textarea id="meldOldText" placeholder="在此输入原始文本..."></textarea>
+                    <div class="meld-diff" id="meldOldDiff"></div>
+                </div>
+            </div>
+
+            <svg class="meld-connections" id="meldConnections"></svg>
+
+            <div class="meld-panel">
+                <div class="meld-header">
+                    <span class="label">新文</span>
+                    <button class="icon-btn" id="copyMeldNew" title="复制">📋</button>
+                </div>
+                <div class="meld-content" id="meldNewContent">
+                    <textarea id="meldNewText" placeholder="在此输入新的文本..."></textarea>
+                    <div class="meld-diff" id="meldNewDiff"></div>
+                </div>
             </div>
         </div>
 
