@@ -13,16 +13,16 @@ const stats = document.getElementById('stats');
 // 示例文本
 const sampleOldText = `欢迎使用文本比对工具
 这是一个纯前端实现的在线工具
-可以帮助你快速对比文本差异
-支持行内和逐行对比模式
+可以帮助您快速对比文本差异
+支持实时并排对比模式
 文本不会上传到服务器，保护隐私`;
 
 const sampleNewText = `欢迎使用文本比对工具
 这是一个纯前端实现的在线工具
-可以帮助你快速对比文本差异
-支持实时并排对比模式
+可以帮助您快速对比文本差异
+支持字符级和行级差异显示
 文本不会上传到服务器，保护隐私
-新增了暗色模式支持`;
+界面简洁，操作简单`;
 
 // 清空所有内容
 function clearAll() {
@@ -58,38 +58,12 @@ function copyToClipboard(text, label) {
     });
 }
 
-// 暗色模式切换
-function toggleDarkMode(enabled) {
-    if (enabled) {
-        document.body.classList.add('dark-mode');
-        localStorage.setItem('darkMode', 'true');
-    } else {
-        document.body.classList.remove('dark-mode');
-        localStorage.setItem('darkMode', 'false');
-    }
-}
-
-// 初始化暗色模式
-function initDarkMode() {
-    const saved = localStorage.getItem('darkMode');
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-
-    if (saved === 'true' || (saved === null && prefersDark)) {
-        darkModeCheckbox.checked = true;
-        toggleDarkMode(true);
-    }
-}
-
 // 事件监听
 clearBtn.addEventListener('click', clearAll);
 sampleBtn.addEventListener('click', loadSample);
 
 copyOld.addEventListener('click', () => copyToClipboard(oldText.value, '原文'));
 copyNew.addEventListener('click', () => copyToClipboard(newText.value, '新文'));
-
-darkModeCheckbox.addEventListener('change', (e) => {
-    toggleDarkMode(e.target.checked);
-});
 
 // 键盘快捷键
 document.addEventListener('keydown', (e) => {
