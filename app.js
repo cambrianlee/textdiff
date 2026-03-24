@@ -1,28 +1,15 @@
 // DOM 元素
 const oldText = document.getElementById('oldText');
 const newText = document.getElementById('newText');
-const diffBtn = document.getElementById('diffBtn');
 const clearBtn = document.getElementById('clearBtn');
 const sampleBtn = document.getElementById('sampleBtn');
-const lineByLineCheckbox = document.getElementById('lineByLine');
 const darkModeCheckbox = document.getElementById('darkMode');
-const meldModeCheckbox = document.getElementById('meldMode');
-const resultContainer = document.getElementById('resultContainer');
-const diffOutput = document.getElementById('diffOutput');
-const stats = document.getElementById('stats');
-const copyOld = document.getElementById('copyOld');
-const copyNew = document.getElementById('copyNew');
-
-// Meld 模式元素
-const normalMode = document.getElementById('normalMode');
-const meldModeContainer = document.getElementById('meldModeContainer');
-const meldOldText = document.getElementById('meldOldText');
-const meldNewText = document.getElementById('meldNewText');
 const meldOldDiff = document.getElementById('meldOldDiff');
 const meldNewDiff = document.getElementById('meldNewDiff');
 const meldConnections = document.getElementById('meldConnections');
-const copyMeldOld = document.getElementById('copyMeldOld');
-const copyMeldNew = document.getElementById('copyMeldNew');
+const copyOld = document.getElementById('copyOld');
+const copyNew = document.getElementById('copyNew');
+const stats = document.getElementById('stats');
 
 // 示例文本
 const sampleOldText = `欢迎使用文本比对工具
@@ -34,98 +21,32 @@ const sampleOldText = `欢迎使用文本比对工具
 const sampleNewText = `欢迎使用文本比对工具
 这是一个纯前端实现的在线工具
 可以帮助你快速对比文本差异
-支持行内、逐行和并排对比模式
+支持实时并排对比模式
 文本不会上传到服务器，保护隐私
 新增了暗色模式支持`;
-
-// 主比对函数
-function performDiff() {
-    const oldContent = oldText.value;
-    const newContent = newText.value;
-
-    if (!oldContent.trim() && !newContent.trim()) {
-        alert('请输入需要对比的文本');
-        return;
-    }
-
-    let diff;
-    const isLineByLine = lineByLineCheckbox.checked;
-
-    if (isLineByLine) {
-        // 逐行对比
-        diff = Diff.diffLines(oldContent, newContent);
-    } else {
-        // 字符/单词级别对比
-        diff = Diff.diffChars(oldContent, newContent);
-    }
-
-    displayDiff(diff);
-}
-
-// 显示比对结果
-function displayDiff(diff) {
-    let addedCount = 0;
-    let removedCount = 0;
-    let html = '';
-
-    diff.forEach(part => {
-        const className = part.added ? 'diff-added' :
-                         part.removed ? 'diff-removed' :
-                         'diff-unchanged';
-
-        if (part.added) addedCount += part.value.length;
-        if (part.removed) removedCount += part.value.length;
-
-        // 处理换行符，让它们可见
-        const displayValue = part.value
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/\n/g, '⏎\n');
-
-        html += `<span class="diff-line ${className}">${displayValue}</span>`;
-    });
-
-    diffOutput.innerHTML = html;
-    stats.innerHTML = `
-        <span class="added">+${addedCount} 字符</span>
-        <span class="removed">-${removedCount} 字符</span>
-    `;
-    resultContainer.style.display = 'block';
-
-    // 滚动到结果区域
-    resultContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-}
 
 // 清空所有内容
 function clearAll() {
     oldText.value = '';
     newText.value = '';
-    meldOldText.value = '';
-    meldNewText.value = '';
-    resultContainer.style.display = 'none';
-
-    if (isMeldMode) {
-        performMeldDiff();
-    }
+    performMeldDiff();
 }
 
 // 加载示例文本
 function loadSample() {
     oldText.value = sampleOldText;
     newText.value = sampleNewText;
-
-    if (isMeldMode) {
-        meldOldText.value = sampleOldText;
-        meldNewText.value = sampleNewText;
-        performMeldDiff();
-    }
+    performMeldDiff();
 }
 
 // 复制功能
-function copyToClipboard(text) {
+function copyToClipboard(text, label) {
+    if (!text) {
+        alert('没有内容可复制');
+        return;
+    }
     navigator.clipboard.writeText(text).then(() => {
-        alert('已复制到剪贴板');
+        alert(`${label}已复制到剪贴板`);
     }).catch(() => {
         // 降级方案
         const textarea = document.createElement('textarea');
@@ -134,7 +55,7 @@ function copyToClipboard(text) {
         textarea.select();
         document.execCommand('copy');
         document.body.removeChild(textarea);
-        alert('已复制到剪贴板');
+        alert(`${label}已复制到剪贴板`);
     });
 }
 
@@ -161,12 +82,11 @@ function initDarkMode() {
 }
 
 // 事件监听
-diffBtn.addEventListener('click', performDiff);
 clearBtn.addEventListener('click', clearAll);
 sampleBtn.addEventListener('click', loadSample);
 
-copyOld.addEventListener('click', () => copyToClipboard(oldText.value));
-copyNew.addEventListener('click', () => copyToClipboard(newText.value));
+copyOld.addEventListener('click', () => copyToClipboard(oldText.value, '原文'));
+copyNew.addEventListener('click', () => copyToClipboard(newText.value, '新文'));
 
 darkModeCheckbox.addEventListener('change', (e) => {
     toggleDarkMode(e.target.checked);
@@ -174,57 +94,11 @@ darkModeCheckbox.addEventListener('change', (e) => {
 
 // 键盘快捷键
 document.addEventListener('keydown', (e) => {
-    // Ctrl/Cmd + Enter: 执行比对
-    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-        e.preventDefault();
-        performDiff();
-    }
-
     // Escape: 清空
     if (e.key === 'Escape') {
         clearAll();
     }
 });
-
-// 初始化
-initDarkMode();
-
-// 自动聚焦到第一个输入框
-oldText.focus();
-
-// ==================== Meld 并排模式 ====================
-
-// 当前模式状态
-let isMeldMode = false;
-
-// 模式切换
-meldModeCheckbox.addEventListener('change', (e) => {
-    isMeldMode = e.target.checked;
-    toggleMode();
-});
-
-function toggleMode() {
-    if (isMeldMode) {
-        // 切换到 Meld 模式
-        // 同步文本内容
-        meldOldText.value = oldText.value;
-        meldNewText.value = newText.value;
-
-        normalMode.style.display = 'none';
-        resultContainer.style.display = 'none';
-        meldModeContainer.style.display = 'grid';
-
-        // 执行 diff
-        performMeldDiff();
-    } else {
-        // 切换到普通模式
-        oldText.value = meldOldText.value;
-        newText.value = meldNewText.value;
-
-        meldModeContainer.style.display = 'none';
-        normalMode.style.display = 'grid';
-    }
-}
 
 // 防抖函数
 function debounce(func, wait) {
@@ -239,18 +113,17 @@ function debounce(func, wait) {
     };
 }
 
-// 执行 Meld 模式的 diff 计算
+// 执行 diff 计算
 const performMeldDiff = debounce(() => {
-    if (!isMeldMode) return;
-
-    const oldContent = meldOldText.value;
-    const newContent = meldNewText.value;
+    const oldContent = oldText.value;
+    const newContent = newText.value;
 
     // 逐行对比
     const diff = Diff.diffLines(oldContent, newContent);
 
     renderMeldDiff(diff);
     drawConnections(diff);
+    updateStats(diff);
 }, 300);
 
 // 渲染 Meld 模式的差异
@@ -374,33 +247,40 @@ function syncScroll(source, target) {
     target.scrollTop = percentage * (target.scrollHeight - target.clientHeight);
 }
 
-meldOldText.addEventListener('scroll', () => {
-    if (isMeldMode) {
-        syncScroll(meldOldText, meldNewText);
-    }
+oldText.addEventListener('scroll', () => {
+    syncScroll(oldText, newText);
 });
 
-meldNewText.addEventListener('scroll', () => {
-    if (isMeldMode) {
-        syncScroll(meldNewText, meldOldText);
-    }
+newText.addEventListener('scroll', () => {
+    syncScroll(newText, oldText);
 });
 
-// Meld 模式输入监听
-meldOldText.addEventListener('input', performMeldDiff);
-meldNewText.addEventListener('input', performMeldDiff);
+// 输入监听 - 实时对比
+oldText.addEventListener('input', performMeldDiff);
+newText.addEventListener('input', performMeldDiff);
 
-// Meld 模式复制功能
-copyMeldOld.addEventListener('click', () => copyToClipboard(meldOldText.value));
-copyMeldNew.addEventListener('click', () => copyToClipboard(meldNewText.value));
+// 更新统计信息
+function updateStats(diff) {
+    let addedCount = 0;
+    let removedCount = 0;
+    let addedLines = 0;
+    let removedLines = 0;
 
-// 检测是否为移动设备
-function isMobile() {
-    return window.innerWidth <= 768;
-}
+    diff.forEach(part => {
+        const lines = part.value.split('\n').filter(l => l !== '').length;
 
-// 移动端自动禁用 Meld 模式
-if (isMobile()) {
-    meldModeCheckbox.disabled = true;
-    meldModeCheckbox.title = '并排模式仅在桌面端可用';
+        if (part.added) {
+            addedCount += part.value.length;
+            addedLines += lines;
+        }
+        if (part.removed) {
+            removedCount += part.value.length;
+            removedLines += lines;
+        }
+    });
+
+    stats.innerHTML = `
+        <span class="added">+${addedLines} 行 / +${addedCount} 字符</span>
+        <span class="removed">-${removedLines} 行 / -${removedCount} 字符</span>
+    `;
 }
