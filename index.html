@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="在线文本比对工具 - 快速对比两段文本的差异，支持高亮显示">
+    <meta name="keywords" content="文本对比,文本比对,diff tool,文本差异,代码对比">
+    <title>文本比对工具 - TextDiff</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>📝 文本比对工具</h1>
+        <p class="subtitle">快速对比两段文本的差异</p>
+    </header>
+
+    <main>
+        <div class="controls">
+            <button class="btn btn-primary" id="diffBtn">
+                <span>开始比对</span>
+            </button>
+            <button class="btn btn-secondary" id="clearBtn">清空</button>
+            <button class="btn btn-secondary" id="sampleBtn">示例文本</button>
+            <div class="options">
+                <label class="toggle">
+                    <input type="checkbox" id="lineByLine">
+                    <span>逐行对比</span>
+                </label>
+                <label class="toggle">
+                    <input type="checkbox" id="darkMode">
+                    <span>暗色模式</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="editor-container">
+            <div class="editor-panel">
+                <div class="editor-header">
+                    <span class="label">原文</span>
+                    <button class="icon-btn" id="copyOld" title="复制">📋</button>
+                </div>
+                <textarea id="oldText" placeholder="在此输入原始文本..."></textarea>
+            </div>
+
+            <div class="editor-panel">
+                <div class="editor-header">
+                    <span class="label">新文</span>
+                    <button class="icon-btn" id="copyNew" title="复制">📋</button>
+                </div>
+                <textarea id="newText" placeholder="在此输入新的文本..."></textarea>
+            </div>
+        </div>
+
+        <div class="result-container" id="resultContainer" style="display: none;">
+            <div class="result-header">
+                <span>比对结果</span>
+                <div class="stats" id="stats"></div>
+            </div>
+            <div class="diff-output" id="diffOutput"></div>
+        </div>
+    </main>
+
+    <footer>
+        <p>纯前端实现，文本不会上传到服务器</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/diff@5.1.0/dist/diff.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
