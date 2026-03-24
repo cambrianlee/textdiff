@@ -119,55 +119,113 @@ const performMeldDiff = debounce(() => {
     const newContent = newText.value;
 
     // 逐行对比
-    const diff = Diff.diffLines(oldContent, newContent);
+    const lineDiff = Diff.diffLines(oldContent, newContent);
 
-    renderMeldDiff(diff);
-    drawConnections(diff);
-    updateStats(diff);
+    renderMeldDiff(lineDiff);
+    drawConnections(lineDiff);
+    updateStats(lineDiff);
 }, 300);
 
 // 渲染 Meld 模式的差异
 function renderMeldDiff(diff) {
-    let oldHtml = '';
-    let newHtml = '';
-    let oldLineNum = 0;
-    let newLineNum = 0;
+    let oldLines = [];
+    let newLines = [];
 
+    // 第一遍遍历：构建行对，标记改变的行
     diff.forEach(part => {
         const lines = part.value.split('\n');
-        // 移除最后一个空行（如果是空字符串）
         if (lines[lines.length - 1] === '') {
             lines.pop();
         }
 
         if (part.removed) {
-            // 删除的行显示在左边
             lines.forEach(line => {
-                const escaped = escapeHtml(line);
-                oldHtml += `<div class="meld-line meld-line-removed" data-line="${oldLineNum}">${escaped}</div>`;
-                oldLineNum++;
+                oldLines.push({ text: line, changed: true, type: 'removed' });
             });
         } else if (part.added) {
-            // 新增的行显示在右边
             lines.forEach(line => {
-                const escaped = escapeHtml(line);
-                newHtml += `<div class="meld-line meld-line-added" data-line="${newLineNum}">${escaped}</div>`;
-                newLineNum++;
+                newLines.push({ text: line, changed: true, type: 'added' });
             });
         } else {
-            // 未改变的行显示在两边
             lines.forEach(line => {
-                const escaped = escapeHtml(line);
-                oldHtml += `<div class="meld-line" data-line="${oldLineNum}">${escaped}</div>`;
-                newHtml += `<div class="meld-line" data-line="${newLineNum}">${escaped}</div>`;
-                oldLineNum++;
-                newLineNum++;
+                oldLines.push({ text: line, changed: false });
+                newLines.push({ text: line, changed: false });
             });
         }
     });
 
+    // 对齐改变的行进行字符级对比
+    const { oldHtml, newHtml } = renderAlignedLines(oldLines, newLines);
+
     meldOldDiff.innerHTML = oldHtml;
     meldNewDiff.innerHTML = newHtml;
+}
+
+// 渲染对齐的行并包含字符级差异
+function renderAlignedLines(oldLines, newLines) {
+    let oldHtml = '';
+    let newHtml = '';
+
+    const maxLen = Math.max(oldLines.length, newLines.length);
+
+    for (let i = 0; i < maxLen; i++) {
+        const oldLine = oldLines[i] || { text: '', changed: false };
+        const newLine = newLines[i] || { text: '', changed: false };
+
+        if (!oldLine.changed && !newLine.changed) {
+            // 都没改变
+            oldHtml += `<div class="meld-line">${escapeHtml(oldLine.text)}</div>`;
+            newHtml += `<div class="meld-line">${escapeHtml(newLine.text)}</div>`;
+        } else if (oldLine.changed && newLine.changed) {
+            // 两行都改变了 - 字符级对比
+            const charDiff = Diff.diffChars(oldLine.text, newLine.text);
+
+            const oldRendered = renderCharDiff(charDiff, 'old');
+            const newRendered = renderCharDiff(charDiff, 'new');
+
+            oldHtml += `<div class="meld-line meld-line-changed">${oldRendered}</div>`;
+            newHtml += `<div class="meld-line meld-line-changed">${newRendered}</div>`;
+        } else if (oldLine.changed) {
+            // 只有旧行改变（删除）
+            oldHtml += `<div class="meld-line meld-line-changed">${renderRemovedText(oldLine.text)}</div>`;
+            newHtml += `<div class="meld-line meld-line-empty"></div>`;
+        } else {
+            // 只有新行改变（新增）
+            oldHtml += `<div class="meld-line meld-line-empty"></div>`;
+            newHtml += `<div class="meld-line meld-line-changed">${renderAddedText(newLine.text)}</div>`;
+        }
+    }
+
+    return { oldHtml, newHtml };
+}
+
+// 渲染字符级差异
+function renderCharDiff(diff, side) {
+    let result = '';
+
+    diff.forEach(part => {
+        const escaped = escapeHtml(part.value);
+
+        if (part.removed && side === 'old') {
+            result += `<span class="meld-char-removed">${escaped}</span>`;
+        } else if (part.added && side === 'new') {
+            result += `<span class="meld-char-added">${escaped}</span>`;
+        } else if (!part.added && !part.removed) {
+            result += escaped;
+        }
+    });
+
+    return result;
+}
+
+// 渲染删除的文本
+function renderRemovedText(text) {
+    return `<span class="meld-char-removed">${escapeHtml(text)}</span>`;
+}
+
+// 渲染新增的文本
+function renderAddedText(text) {
+    return `<span class="meld-char-added">${escapeHtml(text)}</span>`;
 }
 
 // 绘制连接线

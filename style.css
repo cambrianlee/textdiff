@@ -12,10 +12,9 @@
     --text-primary: #1e293b;
     --text-secondary: #64748b;
     --border-color: #e2e8f0;
-    --added-bg: #dcfce7;
-    --added-text: #166534;
-    --removed-bg: #fee2e2;
-    --removed-text: #991b1b;
+    --diff-line-bg: #e0f2fe;
+    --diff-char-added: #0369a1;
+    --diff-char-removed: #dc2626;
     --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
 }
 
@@ -25,10 +24,9 @@
     --text-primary: #f1f5f9;
     --text-secondary: #94a3b8;
     --border-color: #334155;
-    --added-bg: #14532d;
-    --added-text: #86efac;
-    --removed-bg: #7f1d1d;
-    --removed-text: #fca5a5;
+    --diff-line-bg: #0c4a6e;
+    --diff-char-added: #38bdf8;
+    --diff-char-removed: #f87171;
 }
 
 body {
@@ -175,12 +173,12 @@ footer {
 }
 
 .stats .added {
-    color: var(--added-text);
+    color: var(--diff-char-added);
     font-weight: 500;
 }
 
 .stats .removed {
-    color: var(--removed-text);
+    color: var(--diff-char-removed);
     font-weight: 500;
 }
 
@@ -226,16 +224,20 @@ footer {
     width: 100%;
     height: 100%;
     padding: 1rem;
+    padding-right: 2rem;
     border: none;
     resize: none;
-    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-    font-size: 0.9rem;
-    line-height: 1.6;
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', monospace;
+    font-size: 14px;
+    line-height: 22px;
     background: transparent;
     color: transparent;
     caret-color: var(--text-primary);
     outline: none;
     z-index: 2;
+    white-space: pre;
+    overflow-wrap: normal;
+    overflow-x: auto;
 }
 
 .meld-diff {
@@ -245,33 +247,48 @@ footer {
     width: 100%;
     height: 100%;
     padding: 1rem;
+    padding-right: 2rem;
     pointer-events: none;
     z-index: 1;
-    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-    font-size: 0.9rem;
-    line-height: 1.6;
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', monospace;
+    font-size: 14px;
+    line-height: 22px;
     overflow: hidden;
     color: var(--text-primary);
+    white-space: pre;
+    overflow-wrap: normal;
+    overflow-x: auto;
 }
 
 .meld-line {
-    padding: 0.1rem 0.5rem;
+    padding: 0;
     margin: 0;
-    min-height: 1.6em;
-    white-space: pre-wrap;
-    word-break: break-all;
+    min-height: 22px;
+    white-space: pre;
 }
 
 .meld-line-empty {
     background: rgba(239, 68, 68, 0.1);
 }
 
-.meld-line-added {
-    background: var(--added-bg);
+/* 有差异的行 - 浅蓝色背景 */
+.meld-line-changed {
+    background: var(--diff-line-bg);
 }
 
-.meld-line-removed {
-    background: var(--removed-bg);
+/* 字符级差异高亮 - 深蓝色/红色 */
+.meld-char-added {
+    background-color: var(--diff-char-added);
+    color: white;
+    padding: 0 2px;
+    border-radius: 2px;
+}
+
+.meld-char-removed {
+    background-color: var(--diff-char-removed);
+    color: white;
+    padding: 0 2px;
+    border-radius: 2px;
 }
 
 /* SVG 连接线 */
